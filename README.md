@@ -38,6 +38,23 @@ python main.py
 3. Choose where to save it.
 4. Click **Download & Convert**.
 
+## Building the installer
+
+Produce a self-contained Windows installer (`YouTubeConverter-Setup.exe`) that
+bundles Python, all dependencies, **and** ffmpeg — end users install nothing else.
+
+```powershell
+.\build.ps1
+```
+
+The script bundles the app with [PyInstaller](https://pyinstaller.org/) and
+compiles it into an installer with [Inno Setup](https://jrsoftware.org/isinfo.php),
+installing either tool via `pip` / `winget` if it is missing. It requires
+`ffmpeg` and `ffprobe` on your `PATH` at build time (they get copied into the
+bundle). The finished installer lands in `dist\YouTubeConverter-Setup.exe`.
+
+To regenerate the app icon: `python scripts/make_icon.py` (needs Pillow).
+
 ## Project structure
 
 ```
@@ -45,7 +62,12 @@ main.py                  Entry point (launches the GUI)
 converter/
   app.py                 CustomTkinter UI (Discord dark theme)
   theme.py               Discord color palette + sizing constants
-  downloader.py          yt-dlp + ffmpeg engine
+  downloader.py          yt-dlp + ffmpeg engine (finds bundled ffmpeg when frozen)
+assets/app.ico           App icon
+scripts/make_icon.py     Regenerates assets/app.ico
+youtube_converter.spec   PyInstaller build config
+installer/setup.iss      Inno Setup installer script
+build.ps1                One-command installer build
 requirements.txt         Python dependencies
 ```
 

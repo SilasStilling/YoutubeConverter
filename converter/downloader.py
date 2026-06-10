@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import sys
 from dataclasses import dataclass, field
 from typing import Callable, Optional
 
@@ -40,9 +41,42 @@ class ProgressUpdate:
 ProgressCallback = Callable[[ProgressUpdate], None]
 
 
+def _ffmpeg_dir_in(base: str) -> Optional[str]:
+    """Return `base` if it contains an ffmpeg executable, else None."""
+    for name in ("ffmpeg.exe", "ffmpeg"):
+        if os.path.exists(os.path.join(base, name)):
+            return base
+    return None
+
+
+def ffmpeg_dir() -> Optional[str]:
+    """Directory of the bundled ffmpeg when running frozen, else None.
+
+    In a PyInstaller build, ffmpeg.exe/ffprobe.exe are bundled and end up
+    either in the PyInstaller data dir (``sys._MEIPASS``, the ``_internal``
+    folder for a onedir build) or next to the app executable. We check both.
+    When running as a normal script we return None and fall back to whatever
+    ffmpeg is on PATH (unchanged developer experience).
+    """
+    if not getattr(sys, "frozen", False):
+        return None
+
+    candidates = []
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        candidates.append(meipass)
+    candidates.append(os.path.dirname(sys.executable))
+
+    for base in candidates:
+        found = _ffmpeg_dir_in(base)
+        if found:
+            return found
+    return None
+
+
 def ffmpeg_available() -> bool:
-    """Return True if ffmpeg is found on PATH."""
-    return shutil.which("ffmpeg") is not None
+    """Return True if a bundled ffmpeg exists or one is found on PATH."""
+    return ffmpeg_dir() is not None or shutil.which("ffmpeg") is not None
 
 
 def default_output_dir() -> str:
@@ -74,6 +108,12 @@ class Downloader:
             "restrictfilenames": False,
             "windowsfilenames": True,
         }
+
+        # When frozen, point yt-dlp at the ffmpeg we ship next to the exe
+        # instead of relying on the end user's PATH.
+        location = ffmpeg_dir()
+        if location:
+            options["ffmpeg_location"] = location
 
         if fmt in AUDIO_FORMATS:
             options["format"] = "bestaudio/best"
