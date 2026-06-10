@@ -1,4 +1,4 @@
-"""Tkinter UI for the YouTube converter."""
+"""CustomTkinter UI for the YouTube converter (Discord dark theme)."""
 
 from __future__ import annotations
 
@@ -6,8 +6,11 @@ import os
 import queue
 import threading
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, messagebox
 
+import customtkinter as ctk
+
+from . import theme
 from .downloader import (
     AUDIO_FORMATS,
     QUALITY_CHOICES,
@@ -25,11 +28,12 @@ class ConverterApp:
 
     POLL_MS = 100
 
-    def __init__(self, root: tk.Tk) -> None:
+    def __init__(self, root: ctk.CTk) -> None:
         self.root = root
         self.root.title("YouTube Converter")
-        self.root.geometry("560x320")
-        self.root.minsize(520, 320)
+        self.root.geometry("500x560")
+        self.root.minsize(480, 560)
+        self.root.configure(fg_color=theme.WINDOW_BG)
 
         self._events: "queue.Queue[ProgressUpdate]" = queue.Queue()
         self._worker: threading.Thread | None = None
@@ -46,66 +50,170 @@ class ConverterApp:
 
     # ---- UI construction -------------------------------------------------
 
-    def _build_ui(self) -> None:
-        pad = {"padx": 10, "pady": 6}
-        container = ttk.Frame(self.root, padding=14)
-        container.pack(fill="both", expand=True)
-        container.columnconfigure(1, weight=1)
+    def _label(self, master: ctk.CTkBaseClass, text: str) -> ctk.CTkLabel:
+        """An uppercase muted field label, Discord-style."""
+        return ctk.CTkLabel(
+            master,
+            text=text.upper(),
+            font=theme.LABEL_FONT,
+            text_color=theme.TEXT_MUTED,
+            anchor="w",
+        )
 
-        ttk.Label(container, text="YouTube URL:").grid(row=0, column=0, sticky="w", **pad)
-        url_entry = ttk.Entry(container, textvariable=self.url_var)
-        url_entry.grid(row=0, column=1, columnspan=2, sticky="ew", **pad)
+    def _entry(self, master: ctk.CTkBaseClass, var: tk.StringVar, placeholder: str = "") -> ctk.CTkEntry:
+        return ctk.CTkEntry(
+            master,
+            textvariable=var,
+            placeholder_text=placeholder,
+            height=theme.FIELD_HEIGHT,
+            corner_radius=theme.CORNER_RADIUS,
+            fg_color=theme.FIELD_BG,
+            border_width=0,
+            text_color=theme.TEXT_BODY,
+            placeholder_text_color=theme.TEXT_PLACEHOLDER,
+            font=theme.BODY_FONT,
+        )
+
+    def _dropdown(self, master: ctk.CTkBaseClass, var: tk.StringVar, values: list[str], command=None) -> ctk.CTkOptionMenu:
+        return ctk.CTkOptionMenu(
+            master,
+            variable=var,
+            values=values,
+            command=command,
+            height=theme.FIELD_HEIGHT,
+            corner_radius=theme.CORNER_RADIUS,
+            fg_color=theme.FIELD_BG,
+            button_color=theme.FIELD_BG,
+            button_hover_color=theme.PRIMARY,
+            text_color=theme.TEXT_BODY,
+            dropdown_fg_color=theme.TITLEBAR_BG,
+            dropdown_hover_color=theme.PRIMARY,
+            dropdown_text_color=theme.TEXT_BODY,
+            font=theme.BODY_FONT,
+        )
+
+    def _build_ui(self) -> None:
+        container = ctk.CTkFrame(self.root, fg_color="transparent")
+        container.pack(fill="both", expand=True, padx=theme.PAD_X, pady=theme.PAD_Y)
+        container.columnconfigure(0, weight=1)
+
+        # Header: circular blurple icon + title
+        header = ctk.CTkFrame(container, fg_color="transparent")
+        header.grid(row=0, column=0, sticky="ew", pady=(0, 18))
+        icon = ctk.CTkLabel(
+            header,
+            text="🎬",
+            width=36,
+            height=36,
+            corner_radius=18,
+            fg_color=theme.ICON_BG,
+            font=(theme.FONT_FAMILY, 16),
+        )
+        icon.pack(side="left", padx=(0, 10))
+        ctk.CTkLabel(
+            header,
+            text="YouTube Converter",
+            font=theme.TITLE_FONT,
+            text_color=theme.TEXT_PRIMARY,
+        ).pack(side="left")
+
+        # YouTube URL
+        self._label(container, "YouTube URL").grid(row=1, column=0, sticky="ew", pady=(0, 6))
+        url_entry = self._entry(container, self.url_var, "https://www.youtube.com/watch?v=…")
+        url_entry.grid(row=2, column=0, sticky="ew", pady=(0, 16))
         url_entry.focus()
 
-        ttk.Label(container, text="Format:").grid(row=1, column=0, sticky="w", **pad)
-        format_box = ttk.Combobox(
+        # Format + Quality side by side
+        fq = ctk.CTkFrame(container, fg_color="transparent")
+        fq.grid(row=3, column=0, sticky="ew", pady=(0, 16))
+        fq.columnconfigure(0, weight=1)
+        fq.columnconfigure(1, weight=1)
+
+        fmt_col = ctk.CTkFrame(fq, fg_color="transparent")
+        fmt_col.grid(row=0, column=0, sticky="ew", padx=(0, 7))
+        fmt_col.columnconfigure(0, weight=1)
+        self._label(fmt_col, "Format").grid(row=0, column=0, sticky="ew", pady=(0, 6))
+        self._dropdown(
+            fmt_col, self.format_var, SUPPORTED_FORMATS,
+            command=lambda _choice: self._toggle_quality_state(),
+        ).grid(row=1, column=0, sticky="ew")
+
+        q_col = ctk.CTkFrame(fq, fg_color="transparent")
+        q_col.grid(row=0, column=1, sticky="ew", padx=(7, 0))
+        q_col.columnconfigure(0, weight=1)
+        self._label(q_col, "Quality").grid(row=0, column=0, sticky="ew", pady=(0, 6))
+        self.quality_box = self._dropdown(q_col, self.quality_var, QUALITY_CHOICES)
+        self.quality_box.grid(row=1, column=0, sticky="ew")
+
+        # Save to
+        self._label(container, "Save to").grid(row=4, column=0, sticky="ew", pady=(0, 6))
+        save_row = ctk.CTkFrame(container, fg_color="transparent")
+        save_row.grid(row=5, column=0, sticky="ew", pady=(0, 22))
+        save_row.columnconfigure(0, weight=1)
+        self._entry(save_row, self.output_var).grid(row=0, column=0, sticky="ew", padx=(0, 10))
+        ctk.CTkButton(
+            save_row,
+            text="Browse",
+            command=self._browse_folder,
+            width=90,
+            height=theme.FIELD_HEIGHT,
+            corner_radius=theme.CORNER_RADIUS,
+            fg_color=theme.SECONDARY,
+            hover_color=theme.SECONDARY_HOVER,
+            text_color=theme.TEXT_PRIMARY,
+            font=theme.BODY_FONT,
+        ).grid(row=0, column=1)
+
+        # Download button
+        self.download_btn = ctk.CTkButton(
             container,
-            textvariable=self.format_var,
-            values=SUPPORTED_FORMATS,
-            state="readonly",
-            width=12,
+            text="Download & Convert",
+            command=self._start_download,
+            height=theme.BUTTON_HEIGHT,
+            corner_radius=theme.CORNER_RADIUS,
+            fg_color=theme.PRIMARY,
+            hover_color=theme.PRIMARY_HOVER,
+            text_color="#ffffff",
+            font=theme.BUTTON_FONT,
         )
-        format_box.grid(row=1, column=1, sticky="w", **pad)
-        format_box.bind("<<ComboboxSelected>>", lambda _e: self._toggle_quality_state())
+        self.download_btn.grid(row=6, column=0, sticky="ew", pady=(0, 18))
 
-        ttk.Label(container, text="Quality:").grid(row=2, column=0, sticky="w", **pad)
-        self.quality_box = ttk.Combobox(
+        # Progress + status
+        self.progress = ctk.CTkProgressBar(
             container,
-            textvariable=self.quality_var,
-            values=QUALITY_CHOICES,
-            state="readonly",
-            width=12,
+            height=9,
+            corner_radius=5,
+            fg_color=theme.FIELD_BG,
+            progress_color=theme.SUCCESS,
         )
-        self.quality_box.grid(row=2, column=1, sticky="w", **pad)
+        self.progress.set(0)
+        self.progress.grid(row=7, column=0, sticky="ew", pady=(0, 8))
 
-        ttk.Label(container, text="Save to:").grid(row=3, column=0, sticky="w", **pad)
-        output_entry = ttk.Entry(container, textvariable=self.output_var)
-        output_entry.grid(row=3, column=1, sticky="ew", **pad)
-        ttk.Button(container, text="Browse...", command=self._browse_folder).grid(
-            row=3, column=2, sticky="e", **pad
+        self.status_label = ctk.CTkLabel(
+            container,
+            textvariable=self.status_var,
+            font=theme.STATUS_FONT,
+            text_color=theme.TEXT_MUTED,
+            anchor="w",
         )
-
-        self.download_btn = ttk.Button(
-            container, text="Download & Convert", command=self._start_download
-        )
-        self.download_btn.grid(row=4, column=0, columnspan=3, pady=(14, 6))
-
-        self.progress = ttk.Progressbar(container, mode="determinate", maximum=100)
-        self.progress.grid(row=5, column=0, columnspan=3, sticky="ew", **pad)
-
-        ttk.Label(container, textvariable=self.status_var, foreground="#555").grid(
-            row=6, column=0, columnspan=3, sticky="w", **pad
-        )
+        self.status_label.grid(row=8, column=0, sticky="ew")
 
     # ---- Helpers ---------------------------------------------------------
 
     def _toggle_quality_state(self) -> None:
         is_audio = self.format_var.get().lower() in AUDIO_FORMATS
-        self.quality_box.configure(state="disabled" if is_audio else "readonly")
+        self.quality_box.configure(state="disabled" if is_audio else "normal")
 
     def _check_ffmpeg(self) -> None:
         if not ffmpeg_available():
-            self.status_var.set("Warning: ffmpeg not found on PATH - conversion will fail.")
+            self._set_status(
+                "Warning: ffmpeg not found on PATH - conversion will fail.",
+                theme.ERROR,
+            )
+
+    def _set_status(self, text: str, color: str = theme.TEXT_MUTED) -> None:
+        self.status_var.set(text)
+        self.status_label.configure(text_color=color)
 
     def _browse_folder(self) -> None:
         initial = self.output_var.get() if os.path.isdir(self.output_var.get()) else None
@@ -125,8 +233,8 @@ class ConverterApp:
             return
 
         self.download_btn.configure(state="disabled")
-        self.progress.configure(value=0)
-        self.status_var.set("Starting...")
+        self.progress.set(0)
+        self._set_status("Starting...")
 
         fmt = self.format_var.get()
         quality = self.quality_var.get()
@@ -169,27 +277,29 @@ class ConverterApp:
     def _apply_update(self, update: ProgressUpdate) -> bool:
         """Apply a progress event. Returns True when the workflow is done."""
         if update.status == "downloading":
-            self.progress.configure(value=update.percent)
-            self.status_var.set(update.message)
+            self.progress.set(update.percent / 100)
+            self._set_status(update.message)
             return False
         if update.status == "converting":
-            self.progress.configure(value=100)
-            self.status_var.set(update.message)
+            self.progress.set(1.0)
+            self._set_status(update.message)
             return False
         if update.status == "finished":
-            self.progress.configure(value=100)
-            self.status_var.set(f"Saved to: {update.filename}")
+            self.progress.set(1.0)
+            self._set_status(f"Saved to: {update.filename}", theme.SUCCESS)
             messagebox.showinfo("Done", f"Saved to:\n{update.filename}")
             return True
         if update.status == "error":
-            self.progress.configure(value=0)
-            self.status_var.set("Error")
+            self.progress.set(0)
+            self._set_status("Error", theme.ERROR)
             messagebox.showerror("Download failed", update.message)
             return True
         return False
 
 
 def run() -> None:
-    root = tk.Tk()
+    ctk.set_appearance_mode("dark")
+    ctk.set_default_color_theme("blue")
+    root = ctk.CTk()
     ConverterApp(root)
     root.mainloop()
