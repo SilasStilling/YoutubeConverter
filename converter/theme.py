@@ -13,8 +13,8 @@ TITLEBAR_BG = "#1e1f22"    # dark title bar (Windows)
 FIELD_BG = "#1e1f22"       # entries, dropdowns, progress trough
 FIELD_BORDER = "#1e1f22"   # keep borders flush with the fill (flat look)
 
-PRIMARY = "#5865f2"        # blurple primary button
-PRIMARY_HOVER = "#4752c4"
+PRIMARY = "#a855f7"        # purple primary button
+PRIMARY_HOVER = "#9333ea"
 SECONDARY = "#4e5058"      # secondary button (Browse)
 SECONDARY_HOVER = "#6d6f78"
 
