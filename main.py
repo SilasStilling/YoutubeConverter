@@ -14,6 +14,15 @@ def main() -> int:
         )
         return 1
 
+    try:
+        import customtkinter  # noqa: F401
+    except ImportError:
+        sys.stderr.write(
+            "customtkinter is not installed.\n"
+            "Install the dependencies with: pip install -r requirements.txt\n"
+        )
+        return 1
+
     from converter.app import run
 
     run()
