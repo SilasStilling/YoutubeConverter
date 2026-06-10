@@ -1,7 +1,7 @@
-"""Discord "Dark" theme palette and shared sizing for the GUI.
+"""Modern dark theme palette and shared sizing for the GUI.
 
 Single source of truth for the look. Tweak colors/sizes here and the whole
-window follows. Values mirror Discord's dark theme.
+window follows.
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ PAD_Y = 22
 
 # ---- Fonts (family, size, weight) ------------------------------------------
 # CustomTkinter resolves unknown families to a sensible default, so these are
-# safe on machines without Discord's "gg sans".
+# safe on machines missing the chosen UI font.
 
 FONT_FAMILY = "Segoe UI"
 TITLE_FONT = (FONT_FAMILY, 18, "bold")

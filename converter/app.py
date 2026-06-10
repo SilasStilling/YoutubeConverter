@@ -1,4 +1,4 @@
-"""CustomTkinter UI for the YouTube converter (Discord dark theme)."""
+"""CustomTkinter UI for the YouTube converter (modern dark theme)."""
 
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ class ConverterApp:
     # ---- UI construction -------------------------------------------------
 
     def _label(self, master: ctk.CTkBaseClass, text: str) -> ctk.CTkLabel:
-        """An uppercase muted field label, Discord-style."""
+        """An uppercase muted field label."""
         return ctk.CTkLabel(
             master,
             text=text.upper(),

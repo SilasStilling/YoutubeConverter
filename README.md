@@ -2,7 +2,7 @@
 
 A simple Windows desktop app that downloads YouTube videos and converts them to
 **MP4**, **MP3**, **WAV**, or **FLAC**. Built with Python +
-[CustomTkinter](https://github.com/TomSchimansky/CustomTkinter) for a Discord
+[CustomTkinter](https://github.com/TomSchimansky/CustomTkinter) for a modern
 dark-theme look, powered by [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) and
 `ffmpeg`.
 
@@ -60,8 +60,8 @@ To regenerate the app icon: `python scripts/make_icon.py` (needs Pillow).
 ```
 main.py                  Entry point (launches the GUI)
 converter/
-  app.py                 CustomTkinter UI (Discord dark theme)
-  theme.py               Discord color palette + sizing constants
+  app.py                 CustomTkinter UI (modern dark theme)
+  theme.py               color palette + sizing constants
   downloader.py          yt-dlp + ffmpeg engine (finds bundled ffmpeg when frozen)
 assets/app.ico           App icon
 scripts/make_icon.py     Regenerates assets/app.ico
