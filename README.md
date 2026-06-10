@@ -73,5 +73,5 @@ requirements.txt         Python dependencies
 
 ## Notes
 
-- Only download content you have the rights to. This tool is intended for personal use.
+- Free and open source — use it however you like.
 - If downloads start failing after YouTube changes, update the engine: `pip install -U yt-dlp`.
