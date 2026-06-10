@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTube Converter — download &amp; convert YouTube to MP4 / MP3 / WAV / FLAC</title>
+<meta name="description" content="A free Windows desktop app that downloads YouTube videos and converts them to MP4, MP3, WAV, or FLAC. Discord-style dark UI. ffmpeg bundled — no setup.">
+<meta property="og:title" content="YouTube Converter">
+<meta property="og:description" content="Download &amp; convert YouTube to MP4 / MP3 / WAV / FLAC. Discord-style dark UI, ffmpeg bundled.">
+<meta property="og:image" content="assets/screenshot.png">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top">
+      <img src="assets/logo.png" alt="" class="brand-logo">
+      <span>YouTube Converter</span>
+    </a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#build">Build</a>
+      <a href="https://github.com/SilasStilling/YoutubeConverter" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <span class="tag">Windows · MP4 · MP3 · WAV · FLAC</span>
+      <h1>Download &amp; convert YouTube — <span class="hl">no setup, no fuss</span>.</h1>
+      <p class="lede">A free desktop app that grabs any YouTube video and saves it as MP4, MP3, WAV, or FLAC. Paste a link, pick a format, hit convert. ffmpeg comes bundled — install nothing else.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/SilasStilling/YoutubeConverter/releases/latest" target="_blank" rel="noopener">Download for Windows</a>
+        <a class="btn btn-ghost" href="#features">See features</a>
+      </div>
+      <p class="small">Free · open source · for personal use.</p>
+    </div>
+    <div class="hero-art">
+      <img src="assets/screenshot.png" alt="YouTube Converter app window, Discord dark theme" class="shot">
+    </div>
+  </div>
+</header>
+
+<section class="section" id="features">
+  <div class="container">
+    <h2>What it does</h2>
+    <p class="section-lede">Everything you need to pull audio and video off YouTube — and nothing you don't.</p>
+    <div class="cards">
+      <article class="card">
+        <div class="ico">📋</div>
+        <h3>Paste &amp; convert</h3>
+        <p>Drop in a YouTube URL and click once. Downloading and conversion run in the background, so the window never freezes.</p>
+      </article>
+      <article class="card">
+        <div class="ico">🎞️</div>
+        <h3>MP4 · MP3 · WAV · FLAC</h3>
+        <p>Keep the video as MP4, or extract audio to lossy MP3 or lossless WAV / FLAC. Your pick, every time.</p>
+      </article>
+      <article class="card">
+        <div class="ico">⚙️</div>
+        <h3>Quality picker</h3>
+        <p>Choose Best, 1080p, 720p, or 480p for video. The engine grabs the closest match and merges to a clean MP4.</p>
+      </article>
+      <article class="card">
+        <div class="ico">📦</div>
+        <h3>ffmpeg bundled</h3>
+        <p>The installer ships ffmpeg inside it. No PATH wrangling, no separate downloads — it just works out of the box.</p>
+      </article>
+      <article class="card">
+        <div class="ico">🎨</div>
+        <h3>Discord-style UI</h3>
+        <p>A clean dark theme with a purple accent, rounded fields, and a live progress bar. Easy on the eyes.</p>
+      </article>
+      <article class="card">
+        <div class="ico">📊</div>
+        <h3>Live progress</h3>
+        <p>Watch real download progress and conversion status, then get told exactly where your file landed.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="install">
+  <div class="container narrow">
+    <h2>Install</h2>
+    <ol class="steps">
+      <li>Download <code>YouTubeConverter-Setup.exe</code> from the <a href="https://github.com/SilasStilling/YoutubeConverter/releases/latest" target="_blank" rel="noopener">releases page</a>.</li>
+      <li>Run the installer. It's unsigned, so Windows SmartScreen may warn — click <strong>More info → Run anyway</strong>.</li>
+      <li>Launch <strong>YouTube Converter</strong> from the Start menu.</li>
+      <li>Paste a URL, pick a format (and quality), choose a folder, and click <strong>Download &amp; Convert</strong>.</li>
+    </ol>
+    <p class="small">Windows 10/11, 64-bit. Everything — including ffmpeg — is bundled.</p>
+  </div>
+</section>
+
+<section class="section" id="build">
+  <div class="container narrow">
+    <h2>Build from source</h2>
+    <p>You'll need Python 3.9+ (with Tkinter) and <code>ffmpeg</code> on your <code>PATH</code> when running from source.</p>
+<pre><code>git clone https://github.com/SilasStilling/YoutubeConverter.git
+cd YoutubeConverter
+pip install -r requirements.txt
+python main.py</code></pre>
+    <p>To build the Windows installer yourself (PyInstaller + Inno Setup, slim ffmpeg downloaded automatically):</p>
+<pre><code>.\build.ps1</code></pre>
+    <p>The finished installer lands in <code>dist\YouTubeConverter-Setup.exe</code>.</p>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <p>YouTube Converter · made by <a href="https://github.com/SilasStilling" target="_blank" rel="noopener">SilasStilling</a> · powered by <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp</a> + <a href="https://ffmpeg.org" target="_blank" rel="noopener">ffmpeg</a></p>
+    <p class="small">Only download content you have the rights to. For personal use.</p>
+  </div>
+</footer>
+
+</body>
+</html>
