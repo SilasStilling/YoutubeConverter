@@ -20,3 +20,6 @@ env/
 Thumbs.db
 .idea/
 .vscode/
+
+# Superpowers brainstorm companion
+.superpowers/
