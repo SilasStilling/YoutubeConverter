@@ -47,10 +47,11 @@ main.py + converter/  ──PyInstaller──▶  dist/YouTube Converter/  ─�
 
 ## ffmpeg sourcing & runtime discovery
 
-**At build time:** `build.ps1` copies `ffmpeg.exe` and `ffprobe.exe` from the
-ffmpeg already on the developer's PATH (via `Get-Command`) into a staging folder
-that the PyInstaller spec bundles. If ffmpeg is not found on PATH, the build
-fails with a clear message (we do not silently ship a broken installer).
+**At build time:** `build.ps1` downloads a slim **"essentials"** ffmpeg build
+(gyan.dev) once and extracts `ffmpeg.exe` + `ffprobe.exe` into
+`build_tools/ffmpeg/` (cached for later builds, gitignored). The PyInstaller
+spec bundles those staged binaries. A slim build is used deliberately so the
+installer stays ~50–80 MB instead of ~250 MB from a full static build.
 
 **At runtime:** the app must use the *bundled* ffmpeg, not rely on the end
 user's PATH. Change in `converter/downloader.py`:

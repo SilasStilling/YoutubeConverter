@@ -23,3 +23,8 @@ Thumbs.db
 
 # Superpowers brainstorm companion
 .superpowers/
+
+# PyInstaller / installer build output
+build/
+dist/
+build_tools/
